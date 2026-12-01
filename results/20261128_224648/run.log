@@ -1,0 +1,42 @@
+Run 20261128_224648 -> results/20261128_224648
+train laps: 40960 (44 races), test laps: 2697 (3 races)
+share of train laps under yellow/SC/VSC: 0.039
+
+baseline (train median) test MAE: 1.145 %
+
+=== random_forest ===
+cv MAE 1.596 +/- 0.683 % | train MAE 0.844 % | test MAE 0.780 % (0.715 s) | R2 0.463 | 187s
+best params: {'model__max_depth': 20, 'model__max_features': 'sqrt', 'model__min_samples_leaf': 37, 'model__n_estimators': 353}
+top permutation importances:
+       feature  importance_mean  importance_std
+    lap_number           0.1530          0.0079
+      position           0.1394          0.0046
+laps_remaining           0.1341          0.0098
+         stint           0.0845          0.0012
+          team           0.0336          0.0014
+      humidity           0.0062          0.0003
+       circuit           0.0054          0.0008
+    wind_speed           0.0038          0.0009
+
+=== grad_boosting ===
+cv MAE 1.630 +/- 0.641 % | train MAE 0.923 % | test MAE 0.720 % (0.658 s) | R2 0.446 | 31s
+best params: {'model__l2_regularization': np.float64(0.06071989493441298), 'model__learning_rate': np.float64(0.014049959523783904), 'model__max_depth': 6, 'model__max_iter': 187, 'model__max_leaf_nodes': 60, 'model__min_samples_leaf': 119}
+top permutation importances:
+       feature  importance_mean  importance_std
+    lap_number           0.2628          0.0123
+laps_remaining           0.2498          0.0087
+      position           0.2446          0.0038
+         stint           0.0724          0.0056
+    wind_speed           0.0391          0.0026
+     tyre_life           0.0379          0.0032
+      humidity           0.0083          0.0011
+          team           0.0054          0.0008
+
+Total tuning time: 3.7 min
+
+        model  cv_mae_pct  cv_mae_std  test_mae_pct  test_r2  improvement_vs_baseline_pct
+random_forest       1.596       0.683          0.78    0.463                       31.898
+grad_boosting       1.630       0.641          0.72    0.446                       37.079
+
+All outputs saved in results/20261128_224648
+Run appended to results/all_runs.csv
