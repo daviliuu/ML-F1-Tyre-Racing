@@ -1,0 +1,88 @@
+{
+  "run_id": "20261128_224648",
+  "tag": "",
+  "started": "2026-11-28T22:46:48",
+  "args": {
+    "laps": "data/f1_laps.csv",
+    "race": "data/f1_dataset.csv",
+    "train_year": 2022,
+    "test_year": 2023,
+    "n_iter": 15,
+    "n_splits": 5,
+    "seed": 42,
+    "tag": "",
+    "out_dir": "results",
+    "include_inaccurate": false
+  },
+  "target": "lap_delta_pct",
+  "features_numeric": [
+    "lap_number",
+    "laps_remaining",
+    "stint",
+    "tyre_life",
+    "fresh_tyre",
+    "position",
+    "yellow",
+    "safety_car",
+    "vsc",
+    "red_flag",
+    "air_temp",
+    "track_temp",
+    "humidity",
+    "wind_speed",
+    "rainfall",
+    "grid_position",
+    "quali_gap_to_pole_pct",
+    "pitlane_start"
+  ],
+  "features_categorical": [
+    "compound",
+    "team",
+    "circuit"
+  ],
+  "search_spaces": {
+    "random_forest": {
+      "model__n_estimators": "randint(150, 400)",
+      "model__max_depth": "[None, 10, 14, 20]",
+      "model__min_samples_leaf": "randint(5, 60)",
+      "model__max_features": "['sqrt', 0.3, 0.5, 0.8]"
+    },
+    "grad_boosting": {
+      "model__learning_rate": "loguniform(0.01, 0.3)",
+      "model__max_iter": "randint(100, 600)",
+      "model__max_depth": "[None, 4, 6, 8]",
+      "model__max_leaf_nodes": "randint(8, 64)",
+      "model__min_samples_leaf": "randint(20, 200)",
+      "model__l2_regularization": "loguniform(0.001, 10)"
+    }
+  },
+  "versions": {
+    "python": "3.14.10",
+    "sklearn": "1.9.1",
+    "pandas": "2.3.3",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "data": {
+    "laps_file": "data/f1_laps.csv",
+    "laps_sha256": "96b5cbb9852ddfe8796b44230b0575f19b9d8b0689fb3f8b9005231fefc20ab5",
+    "race_file": "data/f1_dataset.csv",
+    "race_sha256": "531df99272739996c2600cf04033471aaed63e6a03efbffe893ffd66050e652c",
+    "rows_raw": 51025,
+    "rows_after_filter": 43657,
+    "train_laps": 40960,
+    "test_laps": 2697,
+    "train_races": 44,
+    "test_races": 3,
+    "train_disrupted_lap_share": 0.0392822265625
+  },
+  "baseline_test_metrics": {
+    "mae_pct": 1.144813835716166,
+    "rmse_pct": 1.4238393823524365,
+    "median_ae_pct": 1.0340829812833823,
+    "r2": -0.0015282753445937658,
+    "bias_pct": -0.05561989913807792
+  },
+  "finished": "2026-11-28T22:50:30",
+  "total_tuning_minutes": 3.71
+}
