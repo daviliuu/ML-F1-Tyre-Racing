@@ -7,7 +7,7 @@ Output: laps_clean.csv
 Steps:
   a. Rename teams to their current (2025) names across all seasons, and
      give each circuit a single name across seasons.
-  b. Drop laps with Rainfall == True.
+  b. Drop laps with Rainfall == True, except in races listed in RAIN_EXEMPT.
   c. Add RaceProgress = LapNumber / max LapNumber in that race.
   d. Drop races with fewer than MIN_RACE_LAPS clean laps.
   e. Recompute LapTimeNorm = LapTime - median(LapTime) per RaceID, after all
@@ -47,6 +47,13 @@ KNOWN_WET = {
 FEW_LAPS = 300        # flagged in the summary
 MIN_RACE_LAPS = 100   # races below this are dropped
 
+# Races whose Rainfall-flagged laps are KEPT. 2022 Budapest: 284 of 1,090 laps
+# flagged, but the flagged laps are not slower (median LapTimeNorm -0.30 vs +0.20
+# over the same laps 4-55, and still ~0.15 s faster after removing the fuel
+# trend), unlike genuinely wet races (Spa 2023 +2.2 s, Zandvoort 2023 +1.2 s).
+# Light drizzle with no pace effect. The Rainfall column is left as recorded.
+RAIN_EXEMPT = {"2022_13": "Budapest 2022 - drizzle, no pace effect"}
+
 
 def load():
     frames = [pd.read_csv(p) for p in INPUTS]
@@ -71,7 +78,11 @@ def rename_teams(df):
 
 
 def drop_rain(df):
-    rain = df.Rainfall.astype(bool)
+    exempt = df.RaceID.isin(RAIN_EXEMPT)
+    for rid, why in RAIN_EXEMPT.items():
+        n = (df.Rainfall.astype(bool) & (df.RaceID == rid)).sum()
+        print(f"Rain rule exemption: {rid} ({why}) - {n} flagged laps kept")
+    rain = df.Rainfall.astype(bool) & ~exempt
     print("Rain laps dropped per season:")
     print(rain.groupby(df.Season).sum().rename("dropped").to_string(), "\n")
     rain_races = df[rain].groupby("RaceID").size()
