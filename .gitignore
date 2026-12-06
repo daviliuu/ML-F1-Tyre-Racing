@@ -1,4 +1,4 @@
-.venv/
+﻿.venv/
 venv/
 fastf1_cache/
 __pycache__/
@@ -6,4 +6,4 @@ __pycache__/
 .ipynb_checkpoints/
 data/
 *.csv
-build_log.txt
+build_log*.txt
