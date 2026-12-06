@@ -9,6 +9,9 @@ Steps:
      give each circuit a single name across seasons.
   b. Drop laps with Rainfall == True.
   c. Add RaceProgress = LapNumber / max LapNumber in that race.
+  d. Drop races with fewer than MIN_RACE_LAPS clean laps.
+  e. Recompute LapTimeNorm = LapTime - median(LapTime) per RaceID, after all
+     filtering, so each race is centred on the laps that remain.
   No extra outlier cut-off: pick_quicklaps already bounds LapTimeNorm.
 """
 from pathlib import Path
@@ -41,7 +44,8 @@ KNOWN_WET = {
     "2022_17": "Marina Bay - partly wet",
     "2024_09": "Montreal - partly wet",
 }
-FEW_LAPS = 300
+FEW_LAPS = 300        # flagged in the summary
+MIN_RACE_LAPS = 100   # races below this are dropped
 
 
 def load():
@@ -74,7 +78,24 @@ def drop_rain(df):
     return df[~rain].reset_index(drop=True), rain_races
 
 
-def summarize(df, rain_races):
+def drop_small_races(df):
+    n = df.groupby("RaceID").agg(Circuit=("Circuit", "first"), laps=("LapTime", "size"))
+    small = n[n.laps < MIN_RACE_LAPS]
+    print(f"Races dropped (< {MIN_RACE_LAPS} clean laps):")
+    for rid, r in small.iterrows():
+        print(f"  {rid}  {r.Circuit}: {r.laps} laps")
+    if small.empty:
+        print("  none")
+    print()
+    return df[~df.RaceID.isin(small.index)].reset_index(drop=True), small
+
+
+def renormalize(df):
+    df["LapTimeNorm"] = df.LapTime - df.groupby("RaceID").LapTime.transform("median")
+    return df
+
+
+def summarize(df, rain_races, small):
     per_season = df.groupby("Season").agg(laps=("LapTime", "size"),
                                           races=("RaceID", "nunique"))
     print("Laps and races per season:")
@@ -92,7 +113,10 @@ def summarize(df, rain_races):
             if rid in rain_races:
                 notes.append(f"{rain_races[rid]} rain laps dropped")
             note = f"  [{'; '.join(notes)}]" if notes else ""
-            if rid not in race_laps.index:
+            if rid in small.index:
+                print(f"  {rid}  {small.loc[rid, 'Circuit']}: DROPPED "
+                      f"({small.loc[rid, 'laps']} laps < {MIN_RACE_LAPS}){note}")
+            elif rid not in race_laps.index:
                 print(f"  {rid}  MISSING (0 laps){note}")
             elif race_laps.loc[rid, "laps"] < FEW_LAPS:
                 print(f"  {rid}  {race_laps.loc[rid, 'Circuit']}: "
@@ -119,7 +143,9 @@ def main():
     df["RaceProgress"] = df.LapNumber / df.groupby("RaceID").LapNumber.transform("max")
 
     df, rain_races = drop_rain(df)
-    summarize(df, rain_races)
+    df, small = drop_small_races(df)
+    df = renormalize(df)
+    summarize(df, rain_races, small)
 
     df.to_csv(OUTPUT, index=False)
     print(f"\nSaved {len(df)} laps from {df.RaceID.nunique()} races to {OUTPUT}")

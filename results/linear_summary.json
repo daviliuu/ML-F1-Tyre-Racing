@@ -1,0 +1,127 @@
+{
+  "table": [
+    {
+      "model": "linear_baseline",
+      "cv_mae": 0.8948947024749012,
+      "test_mae": 0.8863709875179359,
+      "test_rmse": 1.0939645434624354,
+      "test_r2": 0.03418414870050612,
+      "best_params": {}
+    },
+    {
+      "model": "linear_ridge",
+      "cv_mae": 0.5781026011044756,
+      "test_mae": 0.6136131650714791,
+      "test_rmse": 0.7987231895669357,
+      "test_r2": 0.48515034794739686,
+      "best_params": {
+        "model__alpha": 316.22776601683796
+      }
+    },
+    {
+      "model": "linear_lasso",
+      "cv_mae": 0.5721732662006002,
+      "test_mae": 0.6147217494512683,
+      "test_rmse": 0.7994735251955757,
+      "test_r2": 0.48418257464159087,
+      "best_params": {
+        "model__alpha": 0.0031622776601683794
+      }
+    },
+    {
+      "model": "linear_ridge_spline",
+      "cv_mae": 0.5854714736339149,
+      "test_mae": 0.6207437036117456,
+      "test_rmse": 0.8038687094182466,
+      "test_r2": 0.4784954708784669,
+      "best_params": {
+        "model__alpha": 316.22776601683796,
+        "prep__spline__n_knots": 4
+      }
+    }
+  ],
+  "best_linear_by_cv": "linear_lasso",
+  "degradation_rates": {
+    "linear_fuel": {
+      "SOFT": {
+        "rate": 0.05160552975567124,
+        "ci_low": 0.04098126288982487,
+        "ci_high": 0.0670279523024328,
+        "boot_sd": 0.006622665119049668
+      },
+      "MEDIUM": {
+        "rate": 0.041464325747046935,
+        "ci_low": 0.03442353890908736,
+        "ci_high": 0.052809175312092164,
+        "boot_sd": 0.004783602259454617
+      },
+      "HARD": {
+        "rate": 0.03419854823847791,
+        "ci_low": 0.02802344320394422,
+        "ci_high": 0.04312854983132872,
+        "boot_sd": 0.003996917899697782
+      },
+      "test_mae": 0.6136131650714791,
+      "order_fastest_to_slowest_degradation": [
+        "SOFT",
+        "MEDIUM",
+        "HARD"
+      ]
+    },
+    "spline_fuel": {
+      "SOFT": {
+        "rate": 0.03825240395455361,
+        "ci_low": 0.028000161780188708,
+        "ci_high": 0.04912132238400342,
+        "boot_sd": 0.005225145401835377
+      },
+      "MEDIUM": {
+        "rate": 0.029056317994961278,
+        "ci_low": 0.021932254788099032,
+        "ci_high": 0.03796147063584139,
+        "boot_sd": 0.004008897687877424
+      },
+      "HARD": {
+        "rate": 0.02586182316754484,
+        "ci_low": 0.01950739010550825,
+        "ci_high": 0.032954624786863146,
+        "boot_sd": 0.0034965378114752616
+      },
+      "test_mae": 0.6207437036117456,
+      "order_fastest_to_slowest_degradation": [
+        "SOFT",
+        "MEDIUM",
+        "HARD"
+      ]
+    },
+    "hard_soft_ordering": {
+      "linear_fuel": "soft > hard",
+      "spline_fuel": "soft > hard"
+    },
+    "hard_soft_ordering_changes": false
+  },
+  "lasso": {
+    "alpha": 0.0031622776601683794,
+    "zeroed_features": [
+      "cat__Compound_MEDIUM",
+      "cat__Team_Aston Martin",
+      "cat__Circuit_Baku",
+      "cat__Circuit_Budapest",
+      "cat__Circuit_Imola",
+      "cat__Circuit_Jeddah",
+      "cat__Circuit_Le Castellet",
+      "cat__Circuit_Lusail",
+      "cat__Circuit_Marina Bay",
+      "cat__Circuit_Melbourne",
+      "cat__Circuit_Mexico City",
+      "cat__Circuit_Miami",
+      "cat__Circuit_Monza",
+      "cat__Circuit_Shanghai",
+      "cat__Circuit_S\u00e3o Paulo",
+      "cat__Circuit_Zandvoort",
+      "num__Humidity",
+      "inter__TyreLife_x_HARD"
+    ],
+    "n_features": 50
+  }
+}
