@@ -7,3 +7,9 @@ __pycache__/
 data/
 *.csv
 build_log*.txt
+
+# Datasets shared with the team (small enough for git)
+!laps_clean.csv
+!laps_2022_2024.csv
+!laps_2025.csv
+.vscode/
