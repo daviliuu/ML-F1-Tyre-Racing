@@ -1,13 +1,18 @@
 """
-Build the lap-level dataset for F1 lap time prediction (2022-2024 races).
+Build the lap-level dataset for F1 lap time prediction.
 
-Output: laps_2022_2024.csv with one row per clean green-flag lap,
-weather attached, and a per-race normalized target (LapTimeNorm).
+Output: one row per clean green-flag lap, weather attached, and a
+per-race normalized target (LapTimeNorm).
+
+Examples:
+    python build_dataset.py                                  # 2022-2024 -> laps_2022_2024.csv
+    python build_dataset.py --seasons 2025 --out laps_2025.csv
 
 The first run downloads all races and can take a long time; later runs
 read from the local cache. If you hit rate limits, rerun the script --
 races already cached load instantly.
 """
+import argparse
 import logging
 import time
 from pathlib import Path
@@ -20,7 +25,7 @@ CACHE_DIR = Path("fastf1_cache")
 CACHE_DIR.mkdir(exist_ok=True)
 fastf1.Cache.enable_cache(str(CACHE_DIR))
 
-SEASONS = [2022, 2023, 2024]
+DEFAULT_SEASONS = [2022, 2023, 2024]
 DRY_COMPOUNDS = ["SOFT", "MEDIUM", "HARD"]
 
 LAP_COLS = ["Driver", "Team", "LapNumber", "Stint", "Compound",
@@ -106,9 +111,26 @@ def load_race_with_retry(year, rnd):
             return None
 
 
+def parse_args():
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--seasons", type=int, nargs="+", default=DEFAULT_SEASONS,
+                   help="seasons to build (default: 2022 2023 2024)")
+    p.add_argument("--out", type=Path, default=None,
+                   help="output CSV (default: laps_<first>_<last>.csv, "
+                        "or laps_<year>.csv for one season)")
+    args = p.parse_args()
+    if args.out is None:
+        s = sorted(args.seasons)
+        name = f"laps_{s[0]}.csv" if len(s) == 1 else f"laps_{s[0]}_{s[-1]}.csv"
+        args.out = Path(name)
+    return args
+
+
 def main():
+    args = parse_args()
     frames = []
-    for year in SEASONS:
+    for year in args.seasons:
         schedule = fastf1.get_event_schedule(year, include_testing=False)
         for rnd in schedule["RoundNumber"]:
             df = load_race_with_retry(year, int(rnd))
@@ -116,9 +138,12 @@ def main():
                 frames.append(df)
                 print(f"{year} R{rnd:02d}: {len(df)} laps", flush=True)
 
+    if not frames:
+        raise SystemExit("No races loaded; nothing written.")
     data = pd.concat(frames, ignore_index=True)
-    data.to_csv("laps_2022_2024.csv", index=False)
-    print(f"\nSaved {len(data)} laps from {data['RaceID'].nunique()} races")
+    data.to_csv(args.out, index=False)
+    print(f"\nSaved {len(data)} laps from {data['RaceID'].nunique()} races "
+          f"to {args.out}")
 
 
 if __name__ == "__main__":
