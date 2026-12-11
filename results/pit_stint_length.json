@@ -1,0 +1,44 @@
+{
+  "assumption": "Assumes linear degradation from the ridge model: lap with tyre age a loses r*a s vs a fresh tyre, so L(n) = r*n*(n-1)/2.",
+  "variant": "linear_fuel",
+  "pit_cost_s": 20.0,
+  "pit_cost_range_s": [
+    18.0,
+    24.0
+  ],
+  "table": [
+    {
+      "compound": "SOFT",
+      "rate_s_per_lap": 0.0527,
+      "rate_ci": "[0.042, 0.069]",
+      "n @ 18s": 27,
+      "CI @ 18s": "[24, 30]",
+      "n @ 20s": 29,
+      "CI @ 20s": "[25, 32]",
+      "n @ 24s": 31,
+      "CI @ 24s": "[27, 35]"
+    },
+    {
+      "compound": "MEDIUM",
+      "rate_s_per_lap": 0.0415,
+      "rate_ci": "[0.034, 0.053]",
+      "n @ 18s": 30,
+      "CI @ 18s": "[27, 33]",
+      "n @ 20s": 32,
+      "CI @ 20s": "[29, 35]",
+      "n @ 24s": 35,
+      "CI @ 24s": "[31, 38]"
+    },
+    {
+      "compound": "HARD",
+      "rate_s_per_lap": 0.0342,
+      "rate_ci": "[0.028, 0.043]",
+      "n @ 18s": 33,
+      "CI @ 18s": "[30, 37]",
+      "n @ 20s": 35,
+      "CI @ 20s": "[32, 39]",
+      "n @ 24s": 38,
+      "CI @ 24s": "[34, 42]"
+    }
+  ]
+}
