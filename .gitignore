@@ -1,4 +1,4 @@
-﻿.venv/
+.venv/
 venv/
 fastf1_cache/
 __pycache__/
@@ -12,4 +12,7 @@ build_log*.txt
 !laps_clean.csv
 !laps_2022_2024.csv
 !laps_2025.csv
+
+# Model results (ours and David's) should always be tracked
+!results/**/*.csv
 .vscode/
